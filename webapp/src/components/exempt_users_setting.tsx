@@ -80,16 +80,15 @@ export default function ExemptUsersSetting({id, value = '', disabled, setByEnv, 
                         <tbody>
                             {group.rows.filter(matches).map((row) => (
                                 <tr key={row.username}>
-                                    <td style={cellStyle}>
-                                        <label style={{fontWeight: 'normal', margin: 0}}>
-                                            <input
-                                                type='checkbox'
-                                                checked={exempt.has(row.username.toLowerCase())}
-                                                disabled={disabled || setByEnv}
-                                                onChange={(e) => onChange(id, setExempt(value, row.username, e.target.checked))}
-                                            />
-                                            {' Exempt'}
-                                        </label>
+                                    <td style={{...cellStyle, textAlign: 'center'}}>
+                                        <input
+                                            type='checkbox'
+                                            aria-label={`Exempt @${row.username}`}
+                                            checked={exempt.has(row.username.toLowerCase())}
+                                            disabled={disabled || setByEnv}
+                                            onChange={(e) => onChange(id, setExempt(value, row.username, e.target.checked))}
+                                            style={{margin: 0}}
+                                        />
                                     </td>
                                     <td style={cellStyle}>{`@${row.username}`}</td>
                                     {group.isActiveGroup && <td style={cellStyle}>{[row.user?.first_name, row.user?.last_name].filter(Boolean).join(' ')}</td>}

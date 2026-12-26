@@ -2,7 +2,7 @@
     "id": "com.scaleupconsulting.loginapproval",
     "name": "Login Approval",
     "description": "Requires TOTP multi-factor authentication on Team Edition after a grace period, emailing users how to turn it on.",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "homepage_url": "",
     "support_url": "",
     "min_server_version": "12.0.0",
@@ -30,7 +30,7 @@
                 "key": "ExemptUsernames",
                 "display_name": "Exempt users:",
                 "type": "custom",
-                "help_text": "Exceptions to the MFA (2FA) requirement. An exempt user signs in with only a password and gets no emails. Users with MFA already on need no exception.",
+                "help_text": "Exceptions to the MFA (2FA) requirement: tick a user to exempt them. An exempt user signs in with only a password and gets no emails. Users with MFA already on need no exception.",
                 "default": ""
             }
         ]
