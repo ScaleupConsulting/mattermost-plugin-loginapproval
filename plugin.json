@@ -2,7 +2,7 @@
     "id": "com.scaleupconsulting.loginapproval",
     "name": "Login Approval",
     "description": "Requires TOTP multi-factor authentication on Team Edition after a grace period, emailing users how to turn it on.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "homepage_url": "",
     "support_url": "",
     "min_server_version": "12.0.0",
@@ -12,8 +12,11 @@
             "linux-arm64": "server/dist/plugin-linux-arm64"
         }
     },
+    "webapp": {
+        "bundle_path": "webapp/dist/main.js"
+    },
     "settings_schema": {
-        "header": "Users with TOTP multi-factor authentication turned on sign in as usual. Until the cutoff, everyone else signs in with a password and gets a daily reminder email. From the cutoff, their sign-ins are refused and they get an email explaining why.",
+        "header": "Users with TOTP multi-factor authentication (MFA, also called 2FA) turned on sign in as usual. Until the cutoff, everyone else except exempt users signs in with a password and gets a daily reminder email. From the cutoff, their sign-ins are refused and they get an email explaining why.",
         "footer": "",
         "settings": [
             {
@@ -25,9 +28,9 @@
             },
             {
                 "key": "ExemptUsernames",
-                "display_name": "Exempt usernames:",
-                "type": "text",
-                "help_text": "Comma-separated usernames that sign in with only a password and get no emails. Leave empty for none.",
+                "display_name": "Exempt users:",
+                "type": "custom",
+                "help_text": "Exceptions to the MFA (2FA) requirement. An exempt user signs in with only a password and gets no emails. Users with MFA already on need no exception.",
                 "default": ""
             }
         ]

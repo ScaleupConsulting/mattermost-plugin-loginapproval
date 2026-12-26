@@ -65,7 +65,7 @@ func (g *gate) check(user *model.User, at attempt) string {
 	case user.IsBot:
 		g.deps.logInfo("Login allowed: bot", logArgs...)
 		return ""
-	case user.MfaActive && g.deps.server().IsMFAEnabled:
+	case isTOTPChecked(user, g.deps.server()):
 		g.deps.logInfo("Login allowed: TOTP checked by the server", logArgs...)
 		return ""
 	case cfg.isExempt(user.Username):
@@ -82,6 +82,12 @@ func (g *gate) check(user *model.User, at attempt) string {
 	isSent, err := g.sendOnce(cfg, refusalEmail, user, at, now)
 	g.logEmailResult("Login rejected: TOTP required", logArgs, refusalEmail, isSent, err)
 	return rejectionReason
+}
+
+// isTOTPChecked reports whether the server checked a TOTP code for this user before the hook ran.
+// The System Console user list uses it too, so it shows the same MFA status the gate acts on.
+func isTOTPChecked(user *model.User, server serverSettings) bool {
+	return user.MfaActive && server.IsMFAEnabled
 }
 
 // logEmailResult logs a decision together with what happened to its email.

@@ -22,7 +22,6 @@ ID="$(./build/bin/manifest id)"
 VERSION="$(./build/bin/manifest version)"
 rm -rf dist && mkdir -p "dist/$ID/server" "dist/$ID/webapp"
 ./build/bin/manifest dist
-cp -r assets public "dist/$ID/"
 cp -r server/dist "dist/$ID/server/"
 cp -r webapp/dist "dist/$ID/webapp/"
 cp LICENSE NOTICE "dist/$ID/"

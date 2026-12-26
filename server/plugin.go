@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -18,7 +19,8 @@ type Plugin struct {
 	configurationLock sync.RWMutex
 	configuration     *configuration
 
-	gate *gate
+	gate   *gate
+	router http.Handler
 }
 
 // OnActivate refuses to start without a valid cutoff, server MFA, a Site URL or working email.
@@ -39,7 +41,13 @@ func (p *Plugin) OnActivate() error {
 		return err
 	}
 	p.gate = &gate{deps: d, cfg: p.getConfiguration, now: time.Now}
+	p.router = newRouter(d)
 	return nil
+}
+
+// ServeHTTP serves the System Console user list under /plugins/<plugin id>.
+func (p *Plugin) ServeHTTP(_ *plugin.Context, w http.ResponseWriter, r *http.Request) {
+	p.router.ServeHTTP(w, r)
 }
 
 // UserWillLogIn allows bots, TOTP users and exempt users, and handles everyone else per the cutoff.
@@ -86,6 +94,15 @@ func (d apiDeps) sendMail(to, subject, htmlBody string) error {
 		return err
 	}
 	return asError(d.api.SendMail(to, subject, htmlBody))
+}
+
+func (d apiDeps) isSystemAdmin(userID string) bool {
+	return d.api.HasPermissionTo(userID, model.PermissionManageSystem)
+}
+
+func (d apiDeps) activeUsers(page, perPage int) ([]*model.User, error) {
+	users, appErr := d.api.GetUsers(&model.UserGetOptions{Active: true, Page: page, PerPage: perPage})
+	return users, asError(appErr)
 }
 
 func (d apiDeps) server() serverSettings {
